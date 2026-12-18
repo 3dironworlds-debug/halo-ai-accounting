@@ -1,0 +1,3 @@
+# Contributing
+
+Please open an issue describing the intended change, reproduction steps and affected language. Use synthetic data only. Keep translations, business rules and persisted values separate. Test both languages, ensure the same accounting inputs yield the same amounts, and include regression tests for changed code. Use Python 3.11/3.12, install `requirements-dev.txt`, and run `python -m pytest -q`. GUI changes should also be checked on a real Qt desktop. Do not claim regulatory compliance without independent review. AI-assisted contributions are welcome when the author reviews and tests them and discloses material AI assistance.
