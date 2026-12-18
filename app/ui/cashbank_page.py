@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import code_label, populate_code_combo, tr, tr_message, layout_direction
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit, QTextEdit,
@@ -21,7 +21,7 @@ class CashBankPage(QWidget):
         self.current_rp_id = None
 
         self.rp_type = QComboBox()
-        self.rp_type.addItems(["receipt_customer", "payment_vendor", "payment_expense"])
+        populate_code_combo(self.rp_type, ["receipt_customer", "payment_vendor", "payment_expense"])
         self.rp_date = QLineEdit("1405/01/01")
         self.party_combo = QComboBox()
         self.cash_bank_combo = QComboBox()
@@ -124,16 +124,16 @@ class CashBankPage(QWidget):
         self.load_list()
 
     def load_base_data(self):
-        set_combo_items(self.party_combo, list_parties(active_only=True), ("code", "name"))
-        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"))
+        set_combo_items(self.party_combo, list_parties(active_only=True), ("code", "name"), kind="party")
+        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"), kind="cashbank")
 
     def save_rp(self):
         try:
             party_id = current_combo_id(self.party_combo)
-            if self.rp_type.currentText() == "payment_expense":
+            if self.rp_type.currentData() == "payment_expense":
                 party_id = None
             rp_id = create_receipt_payment(RPInput(
-                rp_type=self.rp_type.currentText(),
+                rp_type=self.rp_type.currentData(),
                 rp_date=self.rp_date.text(),
                 party_id=party_id,
                 cash_bank_id=current_combo_id(self.cash_bank_combo) or 0,
@@ -151,7 +151,7 @@ class CashBankPage(QWidget):
     def load_list(self):
         self.list_widget.clear()
         for row in list_receipts_payments():
-            item = QListWidgetItem(f"{row['rp_no']} | {row['rp_type']} | {row['rp_date']} | {format_money(row['amount'])}")
+            item = QListWidgetItem(f"{row['rp_no']} | {code_label(row['rp_type'])} | {row['rp_date']} | {format_money(row['amount'])}")
             item.setData(Qt.UserRole, row["id"])
             self.list_widget.addItem(item)
 
@@ -163,7 +163,7 @@ class CashBankPage(QWidget):
         r = get_rp_details(rp_id)
         out = [
             ''.join([tr('شماره: '), f"{r['rp_no']}"]),
-            ''.join([tr('نوع: '), f"{r['rp_type']}"]),
+            ''.join([tr('نوع: '), f"{code_label(r['rp_type'])}"]),
             ''.join([tr('تاریخ: '), f"{r['rp_date']}"]),
             ''.join([tr('شخص: '), f"{r.get('party_name') or '-'}"]),
             ''.join([tr('صندوق/بانک: '), f"{r['cash_bank_title']}"]),

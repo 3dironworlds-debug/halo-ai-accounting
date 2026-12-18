@@ -7,7 +7,7 @@ import platform
 import socket
 import uuid
 from dataclasses import dataclass, asdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.config import DATA_DIR
@@ -70,7 +70,7 @@ def ensure_data_dir() -> None:
 
 
 def now_utc() -> datetime:
-    return datetime.utcnow()
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def iso(dt: datetime) -> str:

@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,8 +49,12 @@ if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--child':
         child(sys.argv[2])
     else:
+        argparse.ArgumentParser(description=__doc__).parse_args()
         with tempfile.TemporaryDirectory(prefix='halo-screenshot-') as work:
             for lang in ('fa', 'en'):
                 env = {**os.environ, 'HALO_DATA_DIR': str(Path(work) / lang), 'HALO_LANGUAGE': lang}
+                if sys.platform == "win32":
+                    env["QT_QPA_PLATFORM"] = "windows"
+                    env["QT_QPA_FONTDIR"] = str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts")
                 subprocess.run([sys.executable, str(Path(__file__).resolve()), '--child', lang], cwd=ROOT, env=env, check=True)
         print('Real demo screenshots saved under assets/screenshots/.')

@@ -101,7 +101,7 @@ class POSShiftPage(QWidget):
         self.load_shifts()
 
     def load_base_data(self) -> None:
-        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"))
+        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"), kind="cashbank")
 
     def reload_all(self) -> None:
         self.load_base_data()

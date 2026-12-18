@@ -34,8 +34,8 @@ class InvoicesPage(QWidget):
 
     def load_base_data(self):
         parties = [p for p in list_parties(True) if p['party_type'] in ('customer', 'general')]
-        set_combo_items(self.party_combo, parties, ('code', 'name'))
-        set_combo_items(self.warehouse_combo, list_warehouses(True), ('code', 'title'))
+        set_combo_items(self.party_combo, parties, ('code', 'name'), kind="party")
+        set_combo_items(self.warehouse_combo, list_warehouses(True), ('code', 'title'), kind="warehouse")
         self.products_cache = list_products(True)
 
     def _cell(self, row, col):

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import tr, tr_message, layout_direction, default_label, code_label
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QGridLayout,
@@ -112,8 +112,8 @@ class ModernDashboardPage(QWidget):
         for r, row in enumerate(tb[:20]):
             values = [
                 row["code"],
-                row["title"],
-                row["account_type"],
+                default_label("account", row["code"], row["title"]),
+                code_label(row["account_type"]),
                 format_money(row["debit"]),
                 format_money(row["credit"]),
             ]

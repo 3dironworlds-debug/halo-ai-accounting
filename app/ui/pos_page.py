@@ -222,9 +222,9 @@ class POSPage(QWidget):
 
     def load_base_data(self) -> None:
         parties = [p for p in list_parties(active_only=True) if p["party_type"] in ("customer", "general")]
-        set_combo_items(self.party_combo, parties, ("code", "name"))
-        set_combo_items(self.warehouse_combo, list_warehouses(active_only=True), ("code", "title"))
-        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"))
+        set_combo_items(self.party_combo, parties, ("code", "name"), kind="party")
+        set_combo_items(self.warehouse_combo, list_warehouses(active_only=True), ("code", "title"), kind="warehouse")
+        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"), kind="cashbank")
 
         self.products = []
         self.update_shift_label()

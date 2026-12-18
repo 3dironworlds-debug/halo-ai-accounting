@@ -120,9 +120,9 @@ class OpeningBalancesPage(QWidget):
         self.load_history()
 
     def load_base_data(self) -> None:
-        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"))
-        set_combo_items(self.party_combo, list_parties(active_only=True), ("code", "name"))
-        set_combo_items(self.warehouse_combo, list_warehouses(active_only=True), ("code", "title"))
+        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"), kind="cashbank")
+        set_combo_items(self.party_combo, list_parties(active_only=True), ("code", "name"), kind="party")
+        set_combo_items(self.warehouse_combo, list_warehouses(active_only=True), ("code", "title"), kind="warehouse")
 
         products = [p for p in list_products(active_only=True) if int(p.get("stock_tracking") or 0)]
         set_combo_items(self.product_combo, products, ("code", "title"))

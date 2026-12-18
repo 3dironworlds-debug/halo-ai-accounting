@@ -22,7 +22,7 @@ class InventoryPage(QWidget):
         self.load_base(); self.load_data()
 
     def load_base(self):
-        set_combo_items(self.warehouse_combo, list_warehouses(True), ("code", "title"))
+        set_combo_items(self.warehouse_combo, list_warehouses(True), ("code", "title"), kind="warehouse")
         products = [p for p in list_products(True) if p["stock_tracking"]]
         set_combo_items(self.product_combo, products, ("code", "title"))
 

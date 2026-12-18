@@ -71,3 +71,43 @@ def test_bilingual_print_and_financial_data(monkeypatch):
     conn=connect()
     try: assert conn.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
     finally: conn.close()
+
+@pytest.mark.parametrize('lang,label',[('fa','دارایی'),('en','Asset')])
+def test_code_combo_preserves_business_codes(monkeypatch,lang,label):
+    monkeypatch.setattr(i18n,'_ACTIVE_LANGUAGE',lang)
+    class Combo:
+        def __init__(self): self.items=[]
+        def addItem(self,text,data): self.items.append((text,data))
+    combo=Combo()
+    i18n.populate_code_combo(combo,['asset','expense'])
+    assert combo.items[0]==(label,'asset')
+    assert combo.items[1][1]=='expense'
+    assert i18n.code_label('unknown')=='unknown'
+
+def test_fresh_install_defaults_to_english(monkeypatch,tmp_path):
+    monkeypatch.setattr(i18n,'LANG_PATH',tmp_path/'language.json')
+    assert i18n.preferred_language()=='en'
+    i18n.save_language('fa')
+    assert i18n.preferred_language()=='fa'
+
+@pytest.mark.parametrize('lang',['fa','en'])
+def test_real_qt_code_selectors(monkeypatch,lang):
+    pytest.importorskip('PySide6')
+    monkeypatch.setenv('QT_QPA_PLATFORM','offscreen')
+    from PySide6.QtWidgets import QApplication,QComboBox
+    app=QApplication.instance() or QApplication([])
+    monkeypatch.setattr(i18n,'_ACTIVE_LANGUAGE',lang)
+    combo=QComboBox()
+    i18n.populate_code_combo(combo,['asset','expense'])
+    combo.setCurrentIndex(combo.findData('expense'))
+    assert combo.currentData()=='expense'
+    assert combo.currentText()==i18n.code_label('expense')
+
+
+@pytest.mark.parametrize("lang,expected", [("fa", "صندوق"), ("en", "Cash")])
+def test_default_label_preserves_custom_data(monkeypatch, lang, expected):
+    monkeypatch.setattr(i18n, "_ACTIVE_LANGUAGE", lang)
+    assert i18n.default_label("account", "1110", "صندوق") == expected
+    assert i18n.default_label("account", "1110", "صندوق شعبه") == "صندوق شعبه"
+    assert i18n.default_label("account", "9999", "صندوق") == "صندوق"
+    assert i18n.default_label("party", "CUST-001", "مشتری واقعی") == "مشتری واقعی"

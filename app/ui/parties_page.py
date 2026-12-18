@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import code_label, populate_code_combo, tr, tr_message, layout_direction
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTableWidget,
@@ -27,7 +27,7 @@ class PartiesPage(QWidget):
         self.code = QLineEdit()
         self.name = QLineEdit()
         self.party_type = QComboBox()
-        self.party_type.addItems(["customer", "vendor", "employee", "general"])
+        populate_code_combo(self.party_type, ["customer", "vendor", "employee", "general"])
         self.phone = QLineEdit()
         self.mobile = QLineEdit()
         self.national_id = QLineEdit()
@@ -113,7 +113,7 @@ class PartiesPage(QWidget):
         self.selected_party_id = int(self.table.item(row, 0).text())
         self.code.setText(self.table.item(row, 1).text())
         self.name.setText(self.table.item(row, 2).text())
-        self.party_type.setCurrentText(self.table.item(row, 3).text())
+        self.party_type.setCurrentIndex(self.party_type.findData(self.table.item(row, 3).data(Qt.ItemDataRole.UserRole)))
         self.phone.setText(self.table.item(row, 4).text())
         self.mobile.setText(self.table.item(row, 5).text())
         self.national_id.setText(self.table.item(row, 6).text())
@@ -132,7 +132,9 @@ class PartiesPage(QWidget):
                 format_money(row["credit_limit"]), tr('بله') if row["is_active"] else tr('خیر')
             ]
             for c, v in enumerate(vals):
-                item = QTableWidgetItem(str(v))
+                item = QTableWidgetItem(code_label(v) if c == 3 else str(v))
+                if c == 3:
+                    item.setData(Qt.ItemDataRole.UserRole, v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter if c != 2 else Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.table.setItem(r, c, item)
         self.table.resizeColumnsToContents()
@@ -146,7 +148,7 @@ class PartiesPage(QWidget):
     def add_party(self):
         try:
             create_party(
-                self.code.text(), self.name.text(), self.party_type.currentText(),
+                self.code.text(), self.name.text(), self.party_type.currentData(),
                 phone=self.phone.text(), mobile=self.mobile.text(),
                 national_id=self.national_id.text(), economic_code=self.economic_code.text(),
                 credit_limit=parse_float(self.credit_limit.text()), address=self.address.text()
@@ -162,7 +164,7 @@ class PartiesPage(QWidget):
             return
         try:
             update_party(
-                self.selected_party_id, self.code.text(), self.name.text(), self.party_type.currentText(),
+                self.selected_party_id, self.code.text(), self.name.text(), self.party_type.currentData(),
                 phone=self.phone.text(), mobile=self.mobile.text(), national_id=self.national_id.text(),
                 economic_code=self.economic_code.text(), credit_limit=parse_float(self.credit_limit.text()),
                 address=self.address.text(), is_active=True

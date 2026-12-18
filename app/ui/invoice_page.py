@@ -349,8 +349,8 @@ class InvoicePage(QWidget):
         else:
             parties = [p for p in parties if p["party_type"] in ("vendor", "general")]
 
-        set_combo_items(self.party_combo, parties, ("code", "name"))
-        set_combo_items(self.warehouse_combo, list_warehouses(active_only=True), ("code", "title"))
+        set_combo_items(self.party_combo, parties, ("code", "name"), kind="party")
+        set_combo_items(self.warehouse_combo, list_warehouses(active_only=True), ("code", "title"), kind="warehouse")
         self.products_cache = list_products(active_only=True)
 
     def on_line_changed(self, item: QTableWidgetItem) -> None:

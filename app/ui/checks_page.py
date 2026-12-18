@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import code_label, populate_code_combo, tr, tr_message, layout_direction
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit, QTextEdit,
@@ -29,7 +29,7 @@ class ChecksPage(QWidget):
         self.current_check_id: int | None = None
 
         self.check_type = QComboBox()
-        self.check_type.addItems(["received", "paid"])
+        populate_code_combo(self.check_type, ["received", "paid"])
 
         self.check_no = QLineEdit()
         self.issue_date = QLineEdit("1405/01/01")
@@ -165,15 +165,15 @@ class ChecksPage(QWidget):
         self.load_checks()
 
     def load_base_data(self) -> None:
-        set_combo_items(self.party_combo, list_parties(active_only=True), ("code", "name"))
-        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"))
+        set_combo_items(self.party_combo, list_parties(active_only=True), ("code", "name"), kind="party")
+        set_combo_items(self.cash_bank_combo, list_cash_bank_accounts(True), ("code", "title"), kind="cashbank")
 
     def save_check(self) -> None:
         try:
             check_id = create_check(
                 CheckInput(
                     check_no=self.check_no.text(),
-                    check_type=self.check_type.currentText(),
+                    check_type=self.check_type.currentData(),
                     issue_date=self.issue_date.text(),
                     due_date=self.due_date.text(),
                     party_id=current_combo_id(self.party_combo) or 0,
@@ -196,7 +196,7 @@ class ChecksPage(QWidget):
         for row in list_checks("all"):
             kind = tr('دریافتی') if row["check_type"] == "received" else tr('پرداختی')
             item = QListWidgetItem(
-                f"{row['due_date']} | {kind} | {row['check_no']} | {row['party_name']} | {format_money(row['amount'])} | {row['status']}"
+                f"{row['due_date']} | {kind} | {row['check_no']} | {row['party_name']} | {format_money(row['amount'])} | {code_label(row['status'])}"
             )
             item.setData(Qt.UserRole, row["id"])
             self.list_widget.addItem(item)
@@ -218,7 +218,7 @@ class ChecksPage(QWidget):
             ''.join([tr('شعبه: '), f"{c.get('branch_name') or '-'}"]),
             ''.join([tr('صندوق/بانک تسویه: '), f"{c.get('cash_bank_title') or '-'}"]),
             ''.join([tr('مبلغ: '), f"{format_money(c['amount'])}"]),
-            ''.join([tr('وضعیت: '), f"{c['status']}"]),
+            ''.join([tr('وضعیت: '), f"{code_label(c['status'])}"]),
             ''.join([tr('تاریخ تسویه: '), f"{c.get('settlement_date') or '-'}"]),
             ''.join([tr('شماره سند حسابداری: '), f"{c.get('journal_doc_no') or '-'}"]),
             ''.join([tr('شرح: '), f"{c.get('description') or ''}"]),

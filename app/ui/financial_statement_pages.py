@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import tr, tr_message, layout_direction, default_label
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
@@ -74,6 +74,8 @@ class BalanceSheetPage(QWidget):
         for r, row in enumerate(rows):
             for c, key in enumerate(keys):
                 value = row.get(key, "")
+                if key == "title":
+                    value = default_label("account", row["code"], value)
                 if key in {"debit", "credit", "balance"}:
                     value = format_money(value or 0)
                 item = QTableWidgetItem(str(value))

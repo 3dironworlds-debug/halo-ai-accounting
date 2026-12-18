@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction, get_language
+from app.i18n import tr, tr_message, layout_direction, get_language, default_label, code_label
 from app.ui.language_switch import request_language_change
 
 import sys
@@ -107,7 +107,7 @@ class MainWindow(QMainWindow):
         self.register_pages()
 
         status = QStatusBar()
-        status.addPermanentWidget(QLabel(tr('مرحله 30 | Sales Return | Purchase Return | Auto Journal | Inventory Effects | Local AI')))
+        status.addPermanentWidget(QLabel(tr('مرحله ۳۰ | برگشت فروش | برگشت خرید | سند خودکار | آثار انبار | هوش مصنوعی محلی')))
         self.setStatusBar(status)
 
         self.select_page("dashboard")
@@ -134,7 +134,7 @@ class MainWindow(QMainWindow):
 
         try:
             user = get_user()
-            user_text = ''.join([tr('کاربر فعال: '), f"{user['display_name']}", ' (', f"{user['role']}", ')'])
+            user_text = ''.join([tr('کاربر فعال: '), default_label("user", user["username"], user["display_name"]), ' (', code_label(user["role"]), ')'])
         except Exception:
             user_text = tr('کاربر فعال: نامشخص')
 

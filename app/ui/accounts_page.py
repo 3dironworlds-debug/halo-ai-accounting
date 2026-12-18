@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import code_label, populate_code_combo, tr, tr_message, layout_direction
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTableWidget,
@@ -26,7 +26,7 @@ class AccountsPage(QWidget):
         self.code = QLineEdit()
         self.title = QLineEdit()
         self.account_type = QComboBox()
-        self.account_type.addItems(["asset", "liability", "equity", "revenue", "expense"])
+        populate_code_combo(self.account_type, ["asset", "liability", "equity", "revenue", "expense"])
         self.level = QSpinBox()
         self.level.setRange(1, 9)
         self.level.setValue(3)
@@ -106,7 +106,7 @@ class AccountsPage(QWidget):
         self.selected_account_id = int(self.table.item(row, 0).text())
         self.code.setText(self.table.item(row, 1).text())
         self.title.setText(self.table.item(row, 2).text())
-        self.account_type.setCurrentText(self.table.item(row, 3).text())
+        self.account_type.setCurrentIndex(self.account_type.findData(self.table.item(row, 3).data(Qt.ItemDataRole.UserRole)))
         self.level.setValue(int(self.table.item(row, 4).text()))
         self.parent_code.setText(self.table.item(row, 5).text())
 
@@ -119,7 +119,9 @@ class AccountsPage(QWidget):
                 row.get("parent_code") or "", tr('بله') if row["is_active"] else tr('خیر')
             ]
             for c, v in enumerate(vals):
-                item = QTableWidgetItem(str(v))
+                item = QTableWidgetItem(code_label(v) if c == 3 else str(v))
+                if c == 3:
+                    item.setData(Qt.ItemDataRole.UserRole, v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter if c != 2 else Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.table.setItem(r, c, item)
         self.table.resizeColumnsToContents()
@@ -133,7 +135,7 @@ class AccountsPage(QWidget):
 
     def add_account(self):
         try:
-            create_account(self.code.text(), self.title.text(), self.account_type.currentText(), self.level.value(), self.parent_code.text().strip() or None)
+            create_account(self.code.text(), self.title.text(), self.account_type.currentData(), self.level.value(), self.parent_code.text().strip() or None)
             self.clear_form()
             self.load_data()
         except Exception as exc:
@@ -146,7 +148,7 @@ class AccountsPage(QWidget):
         try:
             update_account(
                 self.selected_account_id, self.code.text(), self.title.text(),
-                self.account_type.currentText(), self.level.value(),
+                self.account_type.currentData(), self.level.value(),
                 self.parent_code.text().strip() or None, is_active=True
             )
             self.load_data()

@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import code_label, populate_code_combo, tr, tr_message, layout_direction
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QPushButton, QLineEdit, QTextEdit,
@@ -32,7 +32,7 @@ class ManagementPage(QWidget):
         self.new_username = QLineEdit()
         self.new_display_name = QLineEdit()
         self.new_role = QComboBox()
-        self.new_role.addItems(["admin", "accountant", "cashier", "viewer"])
+        populate_code_combo(self.new_role, ["admin", "accountant", "cashier", "viewer"])
         self.new_password = QLineEdit()
         self.new_password.setEchoMode(QLineEdit.EchoMode.Password)
         self.new_password.setPlaceholderText(tr('رمز عبور کاربر جدید'))
@@ -197,7 +197,7 @@ class ManagementPage(QWidget):
         self.password_user_combo.clear()
 
         for user in list_users(True):
-            label = f"{user['username']} - {user['display_name']} ({user['role']})"
+            label = f"{user['username']} - {user['display_name']} ({code_label(user['role'])})"
             self.user_combo.addItem(label, user["id"])
             self.password_user_combo.addItem(label, user["id"])
 
@@ -218,17 +218,17 @@ class ManagementPage(QWidget):
         if user_id:
             set_current_user(int(user_id))
             user = get_user(int(user_id))
-            self.append_log(''.join([tr('کاربر فعال: '), f"{user['display_name']}", ' (', f"{user['role']}", ')']))
+            self.append_log(''.join([tr('کاربر فعال: '), f"{user['display_name']}", ' (', f"{code_label(user['role'])}", ')']))
 
     def add_user(self) -> None:
         try:
             user_id = create_user(
                 self.new_username.text(),
                 self.new_display_name.text(),
-                self.new_role.currentText(),
+                self.new_role.currentData(),
                 self.new_password.text(),
             )
-            log_action("create", "user", user_id, {"username": self.new_username.text(), "role": self.new_role.currentText()})
+            log_action("create", "user", user_id, {"username": self.new_username.text(), "role": self.new_role.currentData()})
             self.new_username.clear()
             self.new_display_name.clear()
             self.new_password.clear()
@@ -320,7 +320,7 @@ class ManagementPage(QWidget):
             values = [
                 row["id"],
                 row.get("display_name") or row.get("username") or "-",
-                row.get("role") or "-",
+                code_label(row.get("role") or "-"),
                 row["action"],
                 row["entity_type"],
                 row.get("entity_id") or "",

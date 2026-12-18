@@ -1065,5 +1065,11 @@
   "<!doctype html>\n<html lang=\"fa\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<title>": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n<head>\n<meta charset=\"utf-8\">\n<title>",
   "تغییر زبان": "Change language",
   "برنامه برای تغییر زبان دوباره اجرا می‌شود. تغییرات ذخیره‌نشده از دست می‌روند. ادامه می‌دهید؟": "The application will restart to change language. Unsaved changes will be lost. Continue?",
-  "زبان ذخیره نشد": "Language could not be saved"
+  "زبان ذخیره نشد": "Language could not be saved",
+  "مرحله ۳۰ | برگشت فروش | برگشت خرید | سند خودکار | آثار انبار | هوش مصنوعی محلی": "Stage 30 | Sales Return | Purchase Return | Auto Journal | Inventory Effects | Local AI",
+  "تغییر اجباری رمز عبور": "Mandatory password change",
+  "رمز جدید با حداقل ۱۲ کاراکتر وارد کنید.": "Enter a new password of at least 12 characters.",
+  "رمز جدید نامعتبر است.": "The new password is invalid.",
+  "رمز جدید را دوباره وارد کنید.": "Re-enter the new password.",
+  "رمزهای عبور یکسان نیستند.": "Passwords do not match."
 }

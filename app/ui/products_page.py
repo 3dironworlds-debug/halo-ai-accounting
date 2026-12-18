@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.i18n import tr, tr_message, layout_direction
+from app.i18n import code_label, populate_code_combo, tr, tr_message, layout_direction
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTableWidget,
@@ -30,7 +30,7 @@ class ProductsPage(QWidget):
         self.code = QLineEdit()
         self.title = QLineEdit()
         self.item_type = QComboBox()
-        self.item_type.addItems(["goods", "service"])
+        populate_code_combo(self.item_type, ["goods", "service"])
         self.unit = QLineEdit(tr('عدد'))
         self.sale_price = QLineEdit("0")
         self.purchase_price = QLineEdit("0")
@@ -133,7 +133,7 @@ class ProductsPage(QWidget):
         self.selected_product_id = int(self.table.item(row, 0).text())
         self.code.setText(self.table.item(row, 1).text())
         self.title.setText(self.table.item(row, 2).text())
-        self.item_type.setCurrentText(self.table.item(row, 3).text())
+        self.item_type.setCurrentIndex(self.item_type.findData(self.table.item(row, 3).data(Qt.ItemDataRole.UserRole)))
         self.unit.setText(self.table.item(row, 4).text())
         self.sale_price.setText(self.table.item(row, 5).text().replace(",", ""))
         self.purchase_price.setText(self.table.item(row, 6).text().replace(",", ""))
@@ -155,7 +155,9 @@ class ProductsPage(QWidget):
                 tr('بله') if row["stock_tracking"] else tr('خیر'), tr('بله') if row["is_active"] else tr('خیر')
             ]
             for c, v in enumerate(vals):
-                item = QTableWidgetItem(str(v))
+                item = QTableWidgetItem(code_label(v) if c == 3 else str(v))
+                if c == 3:
+                    item.setData(Qt.ItemDataRole.UserRole, v)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter if c != 2 else Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.table.setItem(r, c, item)
         self.table.resizeColumnsToContents()
@@ -176,7 +178,7 @@ class ProductsPage(QWidget):
     def add_product(self):
         try:
             create_product(
-                self.code.text(), self.title.text(), self.item_type.currentText(),
+                self.code.text(), self.title.text(), self.item_type.currentData(),
                 self.unit.text(), parse_float(self.sale_price.text()),
                 parse_float(self.purchase_price.text()), self.stock_tracking.isChecked(),
                 barcode=self.barcode.text(),
@@ -196,7 +198,7 @@ class ProductsPage(QWidget):
         try:
             update_product(
                 self.selected_product_id, self.code.text(), self.title.text(),
-                self.item_type.currentText(), self.unit.text(), parse_float(self.sale_price.text()),
+                self.item_type.currentData(), self.unit.text(), parse_float(self.sale_price.text()),
                 parse_float(self.purchase_price.text()), self.stock_tracking.isChecked(), is_active=True,
                 barcode=self.barcode.text(),
                 storage_location=self.storage_location.text(),
